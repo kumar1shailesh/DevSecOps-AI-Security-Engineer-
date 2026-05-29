@@ -1,0 +1,7 @@
+FROM ubuntu:latest
+ENV API_KEY=sk-abcdef1234567890abcdef1234567890abcdef
+ADD https://example.com/installer.sh /tmp/installer.sh
+RUN curl -fsSL https://get.example.com/install.sh | bash
+RUN apt-get install -y --no-check-certificate something-shady
+USER root
+CMD ["sh"]

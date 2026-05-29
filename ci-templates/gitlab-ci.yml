@@ -1,0 +1,21 @@
+# GitLab CI template — include in `.gitlab-ci.yml`:
+#   include:
+#     - remote: https://raw.githubusercontent.com/kumar1shailesh/DevSecOps-AI-Security-Engineer-/main/ci-templates/gitlab-ci.yml
+
+devsec:scan:
+  stage: test
+  image: python:3.12-slim
+  before_script:
+    - pip install devsecops-ai-security
+  script:
+    - devsec scan . --output sarif --out-file devsec.sarif --fail-on high
+    - devsec sbom . --out-file devsec.sbom.json
+    - devsec gate . --gate pre_merge
+  artifacts:
+    when: always
+    reports:
+      sast: devsec.sarif
+      cyclonedx: devsec.sbom.json
+    paths:
+      - devsec.sarif
+      - devsec.sbom.json

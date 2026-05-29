@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-app
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: demo } }
+  template:
+    metadata: { labels: { app: demo } }
+    spec:
+      hostNetwork: true
+      containers:
+        - name: app
+          image: ubuntu:latest
+          securityContext:
+            privileged: true
+          env:
+            - name: DB_PASSWORD
+              value: "Hunter2!"
+            - name: API_TOKEN
+              value: "sk-abcdef1234567890abcdef1234567890abcdef"

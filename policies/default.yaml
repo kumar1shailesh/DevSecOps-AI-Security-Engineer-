@@ -1,0 +1,55 @@
+# Default DevSecOps + AI Security policy bundle.
+# - `disabled`: rule ids to silence
+# - `severity_overrides`: bump or downgrade a rule
+# - `gates`: per-pipeline thresholds (used by `devsec gate`)
+# - `scanner_config`: per-scanner toggles + tunables
+# - `custom_secret_patterns`: extend the secrets scanner without code changes
+# - `policy_rules`: declarative pass/fail rules evaluated over the scan result
+
+disabled: []
+
+severity_overrides: {}
+
+gates:
+  # Pipeline fails if any of these counts is exceeded for the matching severity.
+  pre_merge:
+    critical: 0
+    high: 0
+    medium: 10
+  pre_release:
+    critical: 0
+    high: 0
+    medium: 0
+    low: 50
+
+scanner_config:
+  sast:
+    enabled: true
+    languages: [python, javascript, typescript, java, go]
+  sca:
+    enabled: true
+  iac:
+    enabled: true
+  container:
+    enabled: true
+  secrets:
+    enabled: true
+  ai_security:
+    enabled: true
+
+custom_secret_patterns:
+  - id: SEC_INT_001
+    title: Internal ACME token
+    severity: high
+    pattern: "ACME-[A-Z0-9]{20,}"
+
+policy_rules:
+  - id: POL001
+    description: "No CRITICAL findings allowed in production-pinned manifests"
+    when: "severity == 'critical' and 'prod' in file_path.lower()"
+    action: fail
+
+  - id: POL002
+    description: "Container images must declare a non-root USER"
+    when: "rule_id == 'CONT004'"
+    action: warn

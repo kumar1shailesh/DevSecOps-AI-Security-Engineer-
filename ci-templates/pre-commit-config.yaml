@@ -1,0 +1,15 @@
+# Drop into .pre-commit-config.yaml in any repo:
+repos:
+  - repo: local
+    hooks:
+      - id: devsec-secrets
+        name: devsec — secrets only
+        entry: devsec scan . --scanner secrets --fail-on high
+        language: system
+        pass_filenames: false
+
+      - id: devsec-ai-config
+        name: devsec — AI agent config audit
+        entry: devsec scan . --scanner ai_security --fail-on critical
+        language: system
+        pass_filenames: false

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "devsecops-ai-security"
+version = "0.1.0"
+description = "Unified DevSecOps + AI Security scanning platform (SAST, SCA, IaC, container, secrets, LLM/agent security)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Shailesh Yadav" }]
+keywords = ["devsecops", "sast", "sca", "iac", "container-security", "ai-security", "llm-security", "sarif", "sbom"]
+
+[project.scripts]
+devsec = "devsecops.cli:app"
+devsec-serve = "devsecops.api.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

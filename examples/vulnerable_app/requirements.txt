@@ -1,0 +1,5 @@
+requests==2.25.0
+django==4.0
+flask==2.0.0
+pyyaml==5.3
+fastapi==0.95.0

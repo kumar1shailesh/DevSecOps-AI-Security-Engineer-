@@ -1,0 +1,37 @@
+# Drop this into .github/workflows/devsec.yml in any repo you want to scan.
+name: DevSecOps scan
+on:
+  pull_request:
+  push: { branches: [main] }
+
+permissions:
+  contents: read
+  security-events: write
+  pull-requests: write
+
+jobs:
+  devsec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install devsecops-ai-security
+
+      - name: Scan repo (SARIF)
+        run: devsec scan . --output sarif --out-file devsec.sarif --fail-on high
+
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with: { sarif_file: devsec.sarif }
+
+      - name: PR-friendly Markdown report
+        if: github.event_name == 'pull_request'
+        run: devsec scan . --output markdown --out-file devsec.md
+      - if: github.event_name == 'pull_request'
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          path: devsec.md
+
+      - name: Enforce gate
+        run: devsec gate . --gate pre_merge
